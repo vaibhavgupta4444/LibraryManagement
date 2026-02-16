@@ -1,0 +1,276 @@
+@model LibraryManagement.ViewModels.PaginatedList<LibraryManagement.Models.Issue>
+@{
+    ViewData["Title"] = "My Books";
+    var studentId = ViewBag.StudentId as Guid? ?? Guid.Empty;
+    var currentFilter = ViewBag.CurrentFilter as string ?? "all";
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">My Books</h2>
+    </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="row mb-3">
+    <div class="col-12">
+        <ul class="nav nav-tabs" id="filterTabs">
+            <li class="nav-item">
+                <a class="nav-link @(currentFilter == "all" ? "active" : "")" 
+                   href="@Url.Action("Index", new { studentId = studentId, pageIndex = 1, filter = "all" })">
+                    All (@Model.Items.Count())
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(currentFilter == "current" ? "active" : "")" 
+                   href="@Url.Action("Index", new { studentId = studentId, pageIndex = 1, filter = "current" })">
+                    Current Issues (@Model.Items.Count(i => !i.IsReturned))
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(currentFilter == "returned" ? "active" : "")" 
+                   href="@Url.Action("Index", new { studentId = studentId, pageIndex = 1, filter = "returned" })">
+                    History (@Model.Items.Count(i => i.IsReturned))
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                @if (Model.Items.Any())
+                {
+                    <!-- Pagination Info -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <small class="text-muted">
+                                Showing @((Model.PageIndex - 1) * Model.PageSize + 1) to 
+                                @Math.Min(Model.PageIndex * Model.PageSize, Model.TotalCount) 
+                                of @Model.TotalCount books
+                            </small>
+                        </div>
+                        <div>
+                            <label for="pageSize" class="form-label me-2">Show:</label>
+                            <select id="pageSize" class="form-select d-inline-block w-auto" 
+                                    onchange="changePageSize(this.value)">
+                                <option value="5" selected="@(Model.PageSize == 5)">5</option>
+                                <option value="10" selected="@(Model.PageSize == 10)">10</option>
+                                <option value="20" selected="@(Model.PageSize == 20)">20</option>
+                                <option value="50" selected="@(Model.PageSize == 50)">50</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Books Table -->
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Author</th>
+                                    <th>Issue Date</th>
+                                    <th>Due Date</th>
+                                    @if (currentFilter != "current")
+                                    {
+                                        <th>Return Date</th>
+                                    }
+                                    <th>Status</th>
+                                    @if (currentFilter == "current" || currentFilter == "all")
+                                    {
+                                        <th>Days Remaining</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var issue in Model.Items)
+                                {
+                                    <tr>
+                                        <td><strong>@issue.Book?.Title</strong></td>
+                                        <td>@issue.Book?.Author</td>
+                                        <td>@issue.IssueDate.ToString("MMM dd, yyyy")</td>
+                                        <td>@issue.DueDate.ToString("MMM dd, yyyy")</td>
+                                        @if (currentFilter != "current")
+                                        {
+                                            <td>@(issue.ReturnDate?.ToString("MMM dd, yyyy") ?? "-")</td>
+                                        }
+                                        <td>
+                                            @if (issue.IsReturned)
+                                            {
+                                                if (issue.ReturnDate > issue.DueDate)
+                                                {
+                                                    <span class="badge bg-warning">Returned Late</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">Returned On Time</span>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                var daysRemaining = (issue.DueDate.Date - DateTime.Now.Date).Days;
+                                                if (daysRemaining < 0)
+                                                {
+                                                    <span class="badge bg-danger">Overdue</span>
+                                                }
+                                                else if (daysRemaining <= 3)
+                                                {
+                                                    <span class="badge bg-warning">Due Soon</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-primary">Active</span>
+                                                }
+                                            }
+                                        </td>
+                                        @if (currentFilter == "current" || currentFilter == "all")
+                                        {
+                                            <td>
+                                                @if (!issue.IsReturned)
+                                                {
+                                                    var daysRemaining = (issue.DueDate.Date - DateTime.Now.Date).Days;
+                                                    if (daysRemaining < 0)
+                                                    {
+                                                        <span class="text-danger">@Math.Abs(daysRemaining) days overdue</span>
+                                                    }
+                                                    else if (daysRemaining == 0)
+                                                    {
+                                                        <span class="text-warning">Due today</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-success">@daysRemaining days</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination Controls -->
+                    @if (Model.TotalPages > 1)
+                    {
+                        <nav aria-label="Books pagination" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <!-- Previous Page -->
+                                @if (Model.HasPreviousPage)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" 
+                                           href="@Url.Action("Index", new { studentId = studentId, pageIndex = Model.PreviousPageIndex, filter = currentFilter, pageSize = Model.PageSize })">
+                                            <i class="bi bi-chevron-left"></i> Previous
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link"><i class="bi bi-chevron-left"></i> Previous</span>
+                                    </li>
+                                }
+                                
+                                <!-- Page Numbers -->
+                                @for (var i = Math.Max(1, Model.PageIndex - 2); i <= Math.Min(Model.TotalPages, Model.PageIndex + 2); i++)
+                                {
+                                    @if (i == Model.PageIndex)
+                                    {
+                                        <li class="page-item active">
+                                            <span class="page-link">@i</span>
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li class="page-item">
+                                            <a class="page-link" 
+                                               href="@Url.Action("Index", new { studentId = studentId, pageIndex = i, filter = currentFilter, pageSize = Model.PageSize })">
+                                                @i
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                                
+                                <!-- Next Page -->
+                                @if (Model.HasNextPage)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" 
+                                           href="@Url.Action("Index", new { studentId = studentId, pageIndex = Model.NextPageIndex, filter = currentFilter, pageSize = Model.PageSize })">
+                                            Next <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">Next <i class="bi bi-chevron-right"></i></span>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-book" style="font-size: 4rem; color: #6c757d;"></i>
+                        <h4 class="text-muted mt-3">
+                            @if (currentFilter == "current")
+                            {
+                                <text>No current book issues</text>
+                            }
+                            else if (currentFilter == "returned")
+                            {
+                                <text>No book history</text>
+                            }
+                            else
+                            {
+                                <text>No book records found</text>
+                            }
+                        </h4>
+                        <p class="text-muted">
+                            @if (currentFilter == "current")
+                            {
+                                <text>You don't have any books currently issued.</text>
+                            }
+                            else if (currentFilter == "returned")
+                            {
+                                <text>You haven't returned any books yet.</text>
+                            }
+                            else
+                            {
+                                <text>You haven't issued any books yet.</text>
+                            }
+                        </p>
+                        <a href="/Student/Books/Index" class="btn btn-primary">Browse Books</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function changePageSize(pageSize) {
+    const url = new URL(window.location);
+    url.searchParams.set('pageSize', pageSize);
+    url.searchParams.set('pageIndex', '1'); // Reset to first page
+    window.location.href = url.toString();
+}
+
+$(document).ready(function() {
+    // Add smooth scrolling to pagination links
+    $('.pagination a').on('click', function(e) {
+        // Show loading indicator
+        $('body').prepend('<div id="loading-overlay" class="position-fixed top-0 start-0 w-100 h-100" style="background: rgba(0,0,0,0.5); z-index: 9999;"><div class="d-flex justify-content-center align-items-center h-100"><div class="spinner-border text-light" role="status"><span class="visually-hidden">Loading...</span></div></div></div>');
+    });
+});
+</script>

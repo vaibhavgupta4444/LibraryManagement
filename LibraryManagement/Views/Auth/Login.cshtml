@@ -1,0 +1,37 @@
+@model LibraryManagement.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In - Library Management System";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="text-center mb-4">
+            <h1 class="h3 mb-3 fw-semibold">Library Management</h1>
+            <p class="text-muted">Sign in to your account</p>
+        </div>
+
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email Address</label>
+                <input asp-for="Email" type="email" class="form-control form-control-lg" placeholder="name@example.com" autocomplete="email" autofocus>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Password</label>
+                <input asp-for="Password" type="password" class="form-control form-control-lg" placeholder="Enter your password" autocomplete="current-password">
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 mb-3">Sign In</button>
+        </form>
+        
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

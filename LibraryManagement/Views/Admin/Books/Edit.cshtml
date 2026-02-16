@@ -1,0 +1,69 @@
+@model LibraryManagement.Models.Book
+@{
+    ViewData["Title"] = "Edit Book";
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Edit Book</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CreatedAt" />
+                    <input type="hidden" asp-for="CreatedBy" />
+                    
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label">Book Title *</label>
+                        <input asp-for="Title" class="form-control" placeholder="Enter book title">
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Author" class="form-label">Author *</label>
+                        <input asp-for="Author" class="form-control" placeholder="Enter author name">
+                        <span asp-validation-for="Author" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="TotalCopies" class="form-label">Total Copies</label>
+                                <input asp-for="TotalCopies" type="number" class="form-control" min="0">
+                                <span asp-validation-for="TotalCopies" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="AvailableCopies" class="form-label">Available Copies</label>
+                                <input asp-for="AvailableCopies" type="number" class="form-control" min="0">
+                                <span asp-validation-for="AvailableCopies" class="text-danger"></span>
+                                <small class="text-muted">Should be ≤ Total Copies</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="/Admin/Books/Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Back to Books
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-save me-2"></i>Update Book
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

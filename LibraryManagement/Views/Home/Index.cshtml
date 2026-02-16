@@ -1,8 +1,41 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Redirecting...";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container-fluid">
+    <div class="row min-vh-100">
+        <div class="col-12 d-flex align-items-center justify-content-center">
+            <div class="text-center">
+                <div class="mb-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                <h3 class="text-muted">Redirecting...</h3>
+                <p class="text-muted">Please wait while we redirect you to the appropriate page.</p>
+            </div>
+        </div>
+    </div>
 </div>
+
+<script>
+    setTimeout(function() {
+        window.location.href = '/Auth/Login';
+    }, 1000);
+</script>
+
+
+<style>
+    .min-vh-100 {
+        min-height: calc(100vh - 200px);
+    }
+    
+    .card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+</style>

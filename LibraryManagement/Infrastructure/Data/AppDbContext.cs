@@ -21,6 +21,11 @@ public class AppDbContext : DbContext
             .Property(u => u.Role)
             .HasConversion<int>();
 
+        // Add unique constraint for email
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
+
         modelBuilder.Entity<Issue>()
             .HasOne(i => i.Student)
             .WithMany(u => u.Issues)

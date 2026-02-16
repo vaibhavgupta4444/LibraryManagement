@@ -1,0 +1,194 @@
+@model IEnumerable<LibraryManagement.Models.Issue>
+@{
+    ViewData["Title"] = $"Books - {ViewData["StudentName"]}";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>Student Books</h2>
+                <p class="text-muted mb-0">
+                    <strong>Student:</strong> @ViewData["StudentName"] (@ViewData["StudentEmail"])
+                </p>
+            </div>
+            <a href="/Admin/Students/Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Students
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                @if (Model.Any())
+                {
+                    <ul class="nav nav-tabs" id="studentBooksTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="current-tab" data-bs-toggle="tab" data-bs-target="#current-books" 
+                                    type="button" role="tab" aria-controls="current-books" aria-selected="true">
+                                Current Issues (@Model.Count(i => !i.IsReturned))
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history-books" 
+                                    type="button" role="tab" aria-controls="history-books" aria-selected="false">
+                                History (@Model.Count(i => i.IsReturned))
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content mt-3" id="studentBooksTabContent">
+                        <div class="tab-pane fade show active" id="current-books" role="tabpanel" aria-labelledby="current-tab">
+                            @{
+                                var currentBooks = Model.Where(i => !i.IsReturned).OrderBy(i => i.DueDate).ToList();
+                            }
+                            
+                            @if (currentBooks.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Book Title</th>
+                                                <th>Author</th>
+                                                <th>Issue Date</th>
+                                                <th>Due Date</th>
+                                                <th>Status</th>
+                                                <th>Days Remaining</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var issue in currentBooks)
+                                            {
+                                                <tr class="@(issue.IsOverdue ? "table-danger" : "")">
+                                                    <td>@issue.Book?.Title</td>
+                                                    <td>@issue.Book?.Author</td>
+                                                    <td>@issue.IssueDate.ToString("MMM dd, yyyy")</td>
+                                                    <td>@issue.DueDate.ToString("MMM dd, yyyy")</td>
+                                                    <td>
+                                                        @if (issue.IsOverdue)
+                                                        {
+                                                            <span class="badge bg-danger">Overdue</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-success">Active</span>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @{
+                                                            var daysRemaining = (issue.DueDate - DateTime.Now).Days;
+                                                        }
+                                                        @if (daysRemaining < 0)
+                                                        {
+                                                            <span class="badge bg-danger">@(Math.Abs(daysRemaining)) days overdue</span>
+                                                        }
+                                                        else if (daysRemaining == 0)
+                                                        {
+                                                            <span class="badge bg-warning">Due today</span>
+                                                        }
+                                                        else if (daysRemaining <= 3)
+                                                        {
+                                                            <span class="badge bg-warning">@daysRemaining days left</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-info">@daysRemaining days left</span>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        <a href="/Admin/Issues/ReturnBook/@issue.Id" class="btn btn-sm btn-success"
+                                                           onclick="return confirm('Mark this book as returned?')">
+                                                            <i class="bi bi-check-circle me-1"></i>Return
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-4">
+                                    <i class="bi bi-book" style="font-size: 3rem; color: #6c757d;"></i>
+                                    <h5 class="text-muted mt-3">No current book issues</h5>
+                                    <p class="text-muted">This student has no books currently issued.</p>
+                                </div>
+                            }
+                        </div>
+                        
+                        <div class="tab-pane fade" id="history-books" role="tabpanel" aria-labelledby="history-tab">
+                            @{
+                                var returnedBooks = Model.Where(i => i.IsReturned).OrderByDescending(i => i.ReturnDate).ToList();
+                            }
+                            
+                            @if (returnedBooks.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Book Title</th>
+                                                <th>Author</th>
+                                                <th>Issue Date</th>
+                                                <th>Due Date</th>
+                                                <th>Return Date</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var issue in returnedBooks)
+                                            {
+                                                <tr>
+                                                    <td>@issue.Book?.Title</td>
+                                                    <td>@issue.Book?.Author</td>
+                                                    <td>@issue.IssueDate.ToString("MMM dd, yyyy")</td>
+                                                    <td>@issue.DueDate.ToString("MMM dd, yyyy")</td>
+                                                    <td>@issue.ReturnDate?.ToString("MMM dd, yyyy")</td>
+                                                    <td>
+                                                        @if (issue.ReturnDate > issue.DueDate)
+                                                        {
+                                                            <span class="badge bg-warning">Returned Late</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge bg-success">Returned On Time</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center py-4">
+                                    <i class="bi bi-clock-history" style="font-size: 3rem; color: #6c757d;"></i>
+                                    <h5 class="text-muted mt-3">No book history</h5>
+                                    <p class="text-muted">This student has no previous book issues.</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-journal-text" style="font-size: 4rem; color: #6c757d;"></i>
+                        <h4 class="text-muted mt-3">No books found</h4>
+                        <p class="text-muted">This student has never been issued any books.</p>
+                        <a href="/Admin/Issues/Create" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>Issue First Book
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

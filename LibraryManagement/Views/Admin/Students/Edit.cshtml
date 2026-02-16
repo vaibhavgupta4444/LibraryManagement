@@ -1,0 +1,80 @@
+@model LibraryManagement.ViewModels.EditUserViewModel
+@{
+    ViewData["Title"] = "Edit Student";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Edit Student</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Students" asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CreatedAt" />
+                    <input type="hidden" asp-for="CreatedBy" />
+                    <input type="hidden" asp-for="UpdatedAt" />
+                    <input type="hidden" asp-for="UpdatedBy" />
+            
+                    
+                    @if (ViewData.ModelState[""]?.Errors.Any() == true)
+                    {
+                        <div class="alert alert-danger">
+                            @foreach (var error in ViewData.ModelState[""].Errors)
+                            {
+                                <p class="mb-0">@error.ErrorMessage</p>
+                            }
+                        </div>
+                    }
+                    
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label">Full Name *</label>
+                        <input asp-for="Name" class="form-control" placeholder="Enter student's full name">
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email Address *</label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="Enter email address">
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">New Password (Optional)</label>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Enter new password or leave blank to keep current">
+                        <small class="text-muted">Leave this field empty to keep the current password unchanged. Minimum 6 characters if changing.</small>
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Role" class="form-label">Role</label>
+                        <select asp-for="Role" class="form-select">
+                            <option value="0">Student</option>
+                            <option value="1">Admin</option>
+                        </select>
+                        <span asp-validation-for="Role" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="@Url.Action("Index", "Students", new { area = "Admin" })" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Back to Students
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-save me-2"></i>Update Student
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

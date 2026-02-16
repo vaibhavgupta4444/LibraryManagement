@@ -1,0 +1,268 @@
+@{
+    ViewData["Title"] = "Issue New Book";
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Issue New Book</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" asp-action="IssueBook" id="issueBookForm">
+                    <div class="row">
+                        <!-- Student Search Section -->
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Select Student</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Search by Email</label>
+                                        <div class="input-group">
+                                            <input type="text" id="studentEmailSearch" class="form-control" placeholder="Enter student email...">
+                                            <button type="button" class="btn btn-outline-primary" onclick="searchStudents()">
+                                                <i class="bi bi-search"></i> Search
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="studentResults" class="border rounded p-2" style="max-height: 200px; overflow-y: auto; display: none;">
+                                        <!-- Student search results will appear here -->
+                                    </div>
+                                    <div class="mt-2">
+                                        <label class="form-label">Selected Student</label>
+                                        <input type="text" id="selectedStudentDisplay" class="form-control" readonly placeholder="No student selected">
+                                        <input type="hidden" name="studentId" id="selectedStudentId" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Book Search Section -->
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Select Book</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Search by Title or Author</label>
+                                        <div class="input-group">
+                                            <input type="text" id="bookSearch" class="form-control" placeholder="Enter book title or author...">
+                                            <button type="button" class="btn btn-outline-primary" onclick="searchBooks()">
+                                                <i class="bi bi-search"></i> Search
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="bookResults" class="border rounded p-2" style="max-height: 200px; overflow-y: auto; display: none;">
+                                        <!-- Book search results will appear here -->
+                                    </div>
+                                    <div class="mt-2">
+                                        <label class="form-label">Selected Book</label>
+                                        <input type="text" id="selectedBookDisplay" class="form-control" readonly placeholder="No book selected">
+                                        <input type="hidden" name="bookId" id="selectedBookId" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Due Date</label>
+                                <input name="dueDate" type="date" class="form-control" value="@DateTime.Now.AddDays(14).ToString("yyyy-MM-dd")" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-end mb-3">
+                                <button type="submit" class="btn btn-success me-2">
+                                    <i class="bi bi-plus-circle me-2"></i>Issue Book
+                                </button>
+                                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left me-2"></i>Back to Issues
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+$(document).ready(function() {
+    // Add CSS styles for hover effects
+    $('<style>').text(`
+        .student-item:hover, .book-item:hover {
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+        .search-results {
+            max-height: 200px; 
+            overflow-y: auto;
+        }
+    `).appendTo('head');
+    
+    // Student search functionality
+    window.searchStudents = function() {
+        const email = $('#studentEmailSearch').val().trim();
+        if (!email) {
+            alert('Please enter an email to search');
+            return;
+        }
+
+        const $resultsDiv = $('#studentResults');
+        $resultsDiv.html('<div class="text-center p-2"><div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div> Searching...</div>');
+        $resultsDiv.show();
+
+        $.ajax({
+            url: '/Admin/Issues/SearchStudents',
+            type: 'POST',
+            data: { email: email },
+            success: function(students) {
+                if (students.length === 0) {
+                    $resultsDiv.html('<p class="text-muted mb-0 p-2">No students found with email containing "' + email + '"</p>');
+                } else {
+                    const studentsHtml = students.map(student => `
+                        <div class="border-bottom py-2 px-2 student-item" 
+                             data-student-id="${student.id}" 
+                             data-student-name="${student.name}" 
+                             data-student-email="${student.email}">
+                            <strong>${student.name}</strong><br>
+                            <small class="text-muted">${student.email}</small>
+                        </div>
+                    `).join('');
+                    $resultsDiv.html(studentsHtml);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Search error:', error);
+                $resultsDiv.html('<p class="text-danger mb-0 p-2">Error searching for students. Please try again.</p>');
+            }
+        });
+    };
+
+    // Book search functionality
+    window.searchBooks = function() {
+        const searchTerm = $('#bookSearch').val().trim();
+        if (!searchTerm) {
+            alert('Please enter a search term (title or author)');
+            return;
+        }
+
+        const $resultsDiv = $('#bookResults');
+        $resultsDiv.html('<div class="text-center p-2"><div class="spinner-border spinner-border-sm" role="status"><span class="visually-hidden">Loading...</span></div> Searching...</div>');
+        $resultsDiv.show();
+
+        $.ajax({
+            url: '/Admin/Issues/SearchBooks',
+            type: 'POST',
+            data: { searchTerm: searchTerm },
+            success: function(books) {
+                if (books.length === 0) {
+                    $resultsDiv.html('<p class="text-muted mb-0 p-2">No available books found for "' + searchTerm + '"</p>');
+                } else {
+                    const booksHtml = books.map(book => `
+                        <div class="border-bottom py-2 px-2 book-item" 
+                             data-book-id="${book.id}" 
+                             data-book-title="${book.title}" 
+                             data-book-author="${book.author}">
+                            <strong>${book.title}</strong><br>
+                            <small class="text-muted">by ${book.author}</small><br>
+                            <small class="text-info">Available copies: ${book.availableCopies}</small>
+                        </div>
+                    `).join('');
+                    $resultsDiv.html(booksHtml);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Search error:', error);
+                $resultsDiv.html('<p class="text-danger mb-0 p-2">Error searching for books. Please try again.</p>');
+            }
+        });
+    };
+
+    // Handle student selection
+    $(document).on('click', '.student-item', function() {
+        const $this = $(this);
+        const id = $this.data('student-id');
+        const name = $this.data('student-name');
+        const email = $this.data('student-email');
+        
+        $('#selectedStudentId').val(id);
+        $('#selectedStudentDisplay').val(`${name} (${email})`);
+        $('#studentResults').hide();
+        $('#studentEmailSearch').val('');
+        
+        // Visual feedback
+        $this.addClass('bg-success text-white').siblings().removeClass('bg-success text-white');
+        setTimeout(() => $('#studentResults').fadeOut(), 500);
+    });
+
+    // Handle book selection
+    $(document).on('click', '.book-item', function() {
+        const $this = $(this);
+        const id = $this.data('book-id');
+        const title = $this.data('book-title');
+        const author = $this.data('book-author');
+        
+        $('#selectedBookId').val(id);
+        $('#selectedBookDisplay').val(`${title} by ${author}`);
+        $('#bookResults').hide();
+        $('#bookSearch').val('');
+        
+        // Visual feedback
+        $this.addClass('bg-success text-white').siblings().removeClass('bg-success text-white');
+        setTimeout(() => $('#bookResults').fadeOut(), 500);
+    });
+    
+    // Allow Enter key to trigger search
+    $('#studentEmailSearch').keypress(function(e) {
+        if (e.which == 13) {
+            searchStudents();
+        }
+    });
+    
+    $('#bookSearch').keypress(function(e) {
+        if (e.which == 13) {
+            searchBooks();
+        }
+    });
+    
+    // Clear results when clicking outside
+    $(document).click(function(e) {
+        if (!$(e.target).closest('.card').length) {
+            $('#studentResults').hide();
+            $('#bookResults').hide();
+        }
+    });
+    
+    // Form validation before submit
+    $('#issueBookForm').submit(function(e) {
+        const studentId = $('#selectedStudentId').val();
+        const bookId = $('#selectedBookId').val();
+        
+        if (!studentId) {
+            e.preventDefault();
+            alert('Please select a student first');
+            return false;
+        }
+        
+        if (!bookId) {
+            e.preventDefault();
+            alert('Please select a book first');
+            return false;
+        }
+        
+        return true;
+    });
+});
+</script>
+}

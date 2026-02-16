@@ -1,0 +1,170 @@
+@model LibraryManagement.ViewModels.PaginatedList<LibraryManagement.Models.Book>
+@{
+    ViewData["Title"] = "Browse Books";
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Browse Books</h2>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <form method="get" class="d-flex">
+            <input type="text" name="search" class="form-control me-2" 
+                   placeholder="Search by title or author..." 
+                   value="@Model.SearchTerm">
+            <input type="hidden" name="page" value="1" />
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
+    </div>
+    <div class="col-md-6 text-end">
+        @if (!string.IsNullOrEmpty(Model.SearchTerm))
+        {
+            <a href="/Student/Books/Index" class="btn btn-secondary">Clear Search</a>
+        }
+    </div>
+</div>
+
+@if (Model.Items.Any())
+{
+    <div class="row mb-3">
+        <div class="col-12">
+            <small class="text-muted">
+                Showing @((Model.PageIndex - 1) * Model.PageSize + 1) to @Math.Min(Model.PageIndex * Model.PageSize, Model.TotalCount) 
+                of @Model.TotalCount books
+                @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                {
+                    <span> for "@Model.SearchTerm"</span>
+                }
+            </small>
+        </div>
+    </div>
+}
+
+<div class="row">
+    @if (Model.Items.Any())
+    {
+        @foreach (var book in Model.Items)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="text-center mb-3">
+                            <i class="bi bi-book" style="font-size: 3rem; color: #0d6efd;"></i>
+                        </div>
+                        
+                        <h5 class="card-title">@book.Title</h5>
+                        <p class="card-text">
+                            <strong>Author:</strong> @book.Author<br>
+                            <strong>Total Copies:</strong> @book.TotalCopies<br>
+                            <strong>Available:</strong> 
+                            <span class="badge @(book.AvailableCopies > 0 ? "bg-success" : "bg-danger")">
+                                @book.AvailableCopies
+                            </span>
+                        </p>
+                        
+                        <div class="mt-auto">
+                            @if (book.AvailableCopies > 0)
+                            {
+                                <span class="badge bg-success w-100 py-2">Available for Issue</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger w-100 py-2">Out of Stock</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="text-center py-5">
+                @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                {
+                    <i class="bi bi-search" style="font-size: 4rem; color: #6c757d;"></i>
+                    <h4 class="text-muted mt-3">No books found</h4>
+                    <p class="text-muted">No books match your search criteria "@Model.SearchTerm".</p>
+                    <a href="/Student/Books/Index" class="btn btn-primary">View All Books</a>
+                }
+                else
+                {
+                    <i class="bi bi-book" style="font-size: 4rem; color: #6c757d;"></i>
+                    <h4 class="text-muted mt-3">No books available</h4>
+                    <p class="text-muted">The library catalog is empty.</p>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="Book pagination">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                        <a class="page-link" 
+                           href="@(!Model.HasPreviousPage ? "#" : Url.Action("Index", new { page = Model.PreviousPageIndex, search = Model.SearchTerm }))"
+                           aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    @{
+                        int startPage = Math.Max(1, Model.PageIndex - 2);
+                        int endPage = Math.Min(Model.TotalPages, Model.PageIndex + 2);
+                       
+                        if (startPage > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Index", new { page = 1, search = Model.SearchTerm })">1</a>
+                            </li>
+                            if (startPage > 2)
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            }
+                        }
+                   
+                        for (int i = startPage; i <= endPage; i++)
+                        {
+                            <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { page = i, search = Model.SearchTerm })">@i</a>
+                            </li>
+                        }
+                        
+                        if (endPage < Model.TotalPages)
+                        {
+                            if (endPage < Model.TotalPages - 1)
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            }
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Index", new { page = Model.TotalPages, search = Model.SearchTerm })">@Model.TotalPages</a>
+                            </li>
+                        }
+                    }
+
+                    <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                        <a class="page-link" 
+                           href="@(!Model.HasNextPage ? "#" : Url.Action("Index", new { page = Model.NextPageIndex, search = Model.SearchTerm }))"
+                           aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+}

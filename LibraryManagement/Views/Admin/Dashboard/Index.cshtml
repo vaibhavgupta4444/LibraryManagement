@@ -1,0 +1,102 @@
+@model LibraryManagement.ViewModels.LibrarianDashboardViewModel
+@{
+    ViewData["Title"] = "Librarian Dashboard";
+}
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h6 class="card-title mb-0">Total Books</h6>
+                        <h3 class="mb-0">@Model.TotalBooks</h3>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-book" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h6 class="card-title mb-0">Total Students</h6>
+                        <h3 class="mb-0">@Model.TotalStudents</h3>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-people" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h6 class="card-title mb-0">Issued Books</h6>
+                        <h3 class="mb-0">@Model.IssuedBooksCount</h3>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-bookmark-check" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h6 class="card-title mb-0">Overdue Books</h6>
+                        <h3 class="mb-0">@Model.OverdueBooksCount</h3>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Quick Actions</h5>
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="/Admin/Books/Index" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-book me-2"></i>Manage Books
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/Admin/Students/Index" class="btn btn-outline-success w-100">
+                            <i class="bi bi-people me-2"></i>Manage Students
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/Admin/Issues/Index" class="btn btn-outline-info w-100">
+                            <i class="bi bi-bookmark-check me-2"></i>Issue Management
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/Admin/Issues/Index?filter=overdue" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-exclamation-triangle me-2"></i>View Overdue
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
