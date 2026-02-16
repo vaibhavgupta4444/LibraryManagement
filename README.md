@@ -2,6 +2,19 @@
 
 A comprehensive web-based library management system built with ASP.NET Core 8.0 and MySQL, designed to manage books, students, and book lending operations efficiently.
 
+## 🎬 Demo Video
+
+Watch the Library Management System in action:
+
+[![Library Management System Demo](https://img.shields.io/badge/▶️%20Watch%20Demo-Video-red?style=for-the-badge&logo=youtube)](https://drive.google.com/file/d/16YTJXRwFa8m_FlHoCZcwSKlchWQJnc8U/view?usp=sharing)
+
+> **📹 Demo Highlights:**
+> - Admin dashboard and book management
+> - Student search and book borrowing process  
+> - Real-time status tracking and notifications
+> - Responsive design across different devices
+> - Complete workflow from login to book return
+
 ## ✨ Features
 
 ### 👑 Admin Features
